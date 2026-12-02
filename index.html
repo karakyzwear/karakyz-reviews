@@ -60,17 +60,21 @@ body.menu-open{overflow:hidden}
  .card:not(.ratingTop){padding:16px;margin:16px 0}.formtitle{font-size:22px}
 }
 
-/* Review photo zoom viewer */
-#photoLightbox{position:fixed;inset:0;z-index:10000;background:rgba(18,15,12,.94);display:none;align-items:center;justify-content:center;padding:68px 16px 88px;touch-action:pan-y}
-#photoLightbox.open{display:flex}
-#photoLightbox .photo-view{max-width:100%;max-height:100%;overflow:hidden;display:flex;align-items:center;justify-content:center}
-#photoLightbox img{display:block;max-width:100%;max-height:calc(100dvh - 170px);object-fit:contain;transform:scale(1);transform-origin:center;transition:transform .18s ease;user-select:none;-webkit-user-drag:none}
-#photoLightbox .photo-tools{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:9px 13px;border:1px solid #ffffff35;border-radius:30px;background:#28231edb;backdrop-filter:blur(8px)}
-#photoLightbox button{width:42px;height:42px;border:1px solid #ffffff45;border-radius:50%;background:#fffaf5;color:#2b241c;font:26px Arial,sans-serif;display:grid;place-items:center;cursor:pointer}
-#photoLightbox .zoom-level{min-width:48px;text-align:center;color:#fff;font:13px Arial,sans-serif}
-#photoLightbox .photo-close{position:absolute;top:18px;right:18px;width:44px;height:44px;font-size:28px}
-.reviewphotos img{cursor:zoom-in}
-body.photo-open{overflow:hidden}
+</style>
+<style id="photo-viewer-styles">
+.reviewphotos img{cursor:zoom-in;touch-action:manipulation}
+#photoViewer{position:fixed;inset:0;z-index:99999;background:rgba(10,9,8,.96);display:none;align-items:center;justify-content:center;padding:64px 14px 78px;box-sizing:border-box}
+#photoViewer.open{display:flex}
+#photoViewer .pv-image-wrap{width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
+#photoViewer img{max-width:100%;max-height:100%;object-fit:contain;transform:translate(0px,0px) scale(1);transform-origin:center center;user-select:none;-webkit-user-drag:none}
+#photoViewer button{position:absolute;border:1px solid rgba(255,255,255,.35);background:rgba(30,27,24,.72);color:#fff;border-radius:999px;width:42px;height:42px;font:24px Arial;display:flex;align-items:center;justify-content:center;z-index:2}
+#photoViewer .pv-close{top:14px;right:14px;font-size:28px}
+#photoViewer .pv-prev{left:12px;top:50%;transform:translateY(-50%)}
+#photoViewer .pv-next{right:12px;top:50%;transform:translateY(-50%)}
+#photoViewer .pv-zoomout{bottom:18px;left:calc(50% - 58px)}
+#photoViewer .pv-zoomin{bottom:18px;left:calc(50% + 16px)}
+#photoViewer .pv-count{position:absolute;bottom:30px;left:0;right:0;text-align:center;color:#fff;font:13px Arial;pointer-events:none}
+@media(min-width:700px){#photoViewer{padding-left:70px;padding-right:70px}}
 </style>
 </head><body><div class="wrap">
 <header class="site-header" id="pageTop">
@@ -100,7 +104,16 @@ body.photo-open{overflow:hidden}
 <section class="card"><h2 class="formtitle" id="formTitle">Пикир калтыруу</h2><form id="reviewForm"><span class="label" id="ratingLabel">Сиздин бааңыз</span><div class="stars-input" aria-label="1ден 5ке чейин баалоо"><input type="radio" id="s5" name="rating" value="5" required><label for="s5" title="5">★</label><input type="radio" id="s4" name="rating" value="4"><label for="s4" title="4">★</label><input type="radio" id="s3" name="rating" value="3"><label for="s3" title="3">★</label><input type="radio" id="s2" name="rating" value="2"><label for="s2" title="2">★</label><input type="radio" id="s1" name="rating" value="1"><label for="s1" title="1">★</label></div>
 <label class="label" id="nameLabel" for="name">Атыңыз</label><input id="name" type="text" maxlength="40" placeholder="Мисалы, Айжан" required>
 <label class="label" id="messageLabel" for="message">Сиздин пикириңиз</label><textarea id="message" maxlength="600" placeholder="Сапаты, таңгактоо, жеткирүү жөнүндө айтып бериңиз…" required></textarea><label class="label" id="photoLabel" for="photos">Сүрөттөр (3кө чейин)</label><input class="photo-input" id="photos" type="file" accept="image/*" multiple><div class="photo-help" id="photoHelp">Сүрөт кошсоңуз болот · максимум 3 сүрөт</div><div class="photo-preview" id="photoPreview"></div><button class="btn" id="submitBtn" type="submit">Пикир жөнөтүү</button></form></section>
-<section class="card"><h2 class="formtitle" id="reviewsTitle">Кардарлардын пикирлери</h2><div id="reviews"><div class="empty" id="emptyText">Пикир калтырган биринчи адам болуңуз ✨</div></div></section><div id="photoLightbox" aria-hidden="true"><button class="photo-close" type="button" aria-label="Close photo">×</button><div class="photo-view"><img id="photoLightboxImage" alt="Enlarged review photo"></div><div class="photo-tools"><button id="photoZoomOut" type="button" aria-label="Zoom out">−</button><span class="zoom-level" id="photoZoomLevel">100%</span><button id="photoZoomIn" type="button" aria-label="Zoom in">+</button><button id="photoZoomReset" type="button" aria-label="Reset zoom" style="font-size:17px">↺</button></div></div>
+<section class="card"><h2 class="formtitle" id="reviewsTitle">Кардарлардын пикирлери</h2><div id="reviews"><div class="empty" id="emptyText">Пикир калтырган биринчи адам болуңуз ✨</div></div></section>
+<div id="photoViewer" aria-hidden="true" role="dialog" aria-label="Просмотр фотографий">
+  <button class="pv-close" type="button" aria-label="Закрыть">×</button>
+  <button class="pv-prev" type="button" aria-label="Предыдущее фото">‹</button>
+  <div class="pv-image-wrap"><img alt="Фото отзыва"></div>
+  <button class="pv-next" type="button" aria-label="Следующее фото">›</button>
+  <div class="pv-count"></div>
+  <button class="pv-zoomout" type="button" aria-label="Уменьшить">−</button>
+  <button class="pv-zoomin" type="button" aria-label="Увеличить">+</button>
+</div>
 <footer class="foot" id="pageFooter" data-ky="KARAKYZ Wear · Көркөмдүк жөнөкөйлүктө" data-ru="KARAKYZ Wear · Красота в простоте">KARAKYZ Wear · Көркөмдүк жөнөкөйлүктө</footer></div>
 <script>
 const KEY='karakyz_customer_reviews_v1';
@@ -128,25 +141,32 @@ document.getElementById('kyBtn').addEventListener('click',()=>{lang='ky';applyLa
 form.addEventListener('submit',async e=>{e.preventDefault();const rating=Number(new FormData(form).get('rating'));const name=document.getElementById('name').value.trim();const text=document.getElementById('message').value.trim();if(!rating||!name||!text)return;const button=document.getElementById('submitBtn');button.disabled=true;button.textContent=lang==='ky'?'Жөнөтүлүүдө…':'Отправка…';try{let photoUrls=[];if(configured()&&selectedPhotos.length){for(let i=0;i<selectedPhotos.length;i++)photoUrls.push(await uploadPhoto(selectedPhotos[i],i));}const payload={rating:String(rating),name,review:text,photos:photoUrls};if(configured()){const res=await fetch(SUPABASE_URL+'/rest/v1/reviews',{method:'POST',headers:headers({'Content-Type':'application/json','Prefer':'return=minimal'}),body:JSON.stringify(payload)});if(!res.ok)throw new Error('Insert error '+res.status+' '+await res.text());}else{payload.text=text;payload.date=new Date().toLocaleDateString(T[lang].dateLocale);payload.photos=selectedPhotos.map(blob=>URL.createObjectURL(blob));}const backup=localReviews();backup.push({rating,name,text,photos:photoUrls,date:new Date().toLocaleDateString(T[lang].dateLocale)});localStorage.setItem(KEY,JSON.stringify(backup));form.reset();selectedPhotos=[];photoPreview.innerHTML='';await loadReviews();alert(T[lang].sent);}catch(err){console.error(err);alert(lang==='ky'?'Пикир жөнөтүлгөн жок. Supabase орнотууларын текшериңиз.':'Отзыв не отправлен. Проверьте настройки Supabase.');}finally{button.disabled=false;button.textContent=T[lang].submit;}});
 applyLang();loadReviews();
 </script>
-<script id="review-photo-zoom-script">
+
+<script id="photo-viewer-script">
 (()=>{
- const box=document.getElementById('photoLightbox'),img=document.getElementById('photoLightboxImage'),level=document.getElementById('photoZoomLevel');
- if(!box||!img||!level)return;
- let zoom=1;
- function update(){img.style.transform='scale('+zoom+')';level.textContent=Math.round(zoom*100)+'%';}
- function setZoom(value){zoom=Math.max(1,Math.min(3,value));update();}
- function close(){box.classList.remove('open');box.setAttribute('aria-hidden','true');document.body.classList.remove('photo-open');setZoom(1);img.removeAttribute('src');}
- document.getElementById('reviews').addEventListener('click',e=>{const target=e.target.closest('.reviewphotos img');if(!target)return;img.src=target.src;img.alt=target.alt||'Review photo';box.classList.add('open');box.setAttribute('aria-hidden','false');document.body.classList.add('photo-open');setZoom(1);});
- box.querySelector('.photo-close').addEventListener('click',close);
- box.addEventListener('click',e=>{if(e.target===box)close();});
- document.getElementById('photoZoomIn').addEventListener('click',()=>setZoom(zoom+.25));
- document.getElementById('photoZoomOut').addEventListener('click',()=>setZoom(zoom-.25));
- document.getElementById('photoZoomReset').addEventListener('click',()=>setZoom(1));
- document.addEventListener('keydown',e=>{if(!box.classList.contains('open'))return;if(e.key==='Escape')close();if(e.key==='+'||e.key==='=')setZoom(zoom+.25);if(e.key==='-')setZoom(zoom-.25);});
- let pinchStart=0,pinchZoom=1;
- box.addEventListener('touchstart',e=>{if(e.touches.length===2){pinchStart=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);pinchZoom=zoom;}},{passive:true});
- box.addEventListener('touchmove',e=>{if(e.touches.length===2&&pinchStart){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);setZoom(pinchZoom*d/pinchStart);}},{passive:true});
- box.addEventListener('touchend',e=>{if(e.touches.length<2)pinchStart=0;},{passive:true});
+ const viewer=document.getElementById('photoViewer');
+ if(!viewer)return;
+ const image=viewer.querySelector('img'),wrap=viewer.querySelector('.pv-image-wrap'),count=viewer.querySelector('.pv-count');
+ const closeBtn=viewer.querySelector('.pv-close'),prevBtn=viewer.querySelector('.pv-prev'),nextBtn=viewer.querySelector('.pv-next');
+ let photos=[],index=0,scale=1,tx=0,ty=0,touches=[],startX=0,startY=0,startTx=0,startTy=0,startDist=0,startScale=1;
+ const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+ function paint(){image.style.transform='translate('+tx+'px,'+ty+'px) scale('+scale+')';}
+ function resetZoom(){scale=1;tx=0;ty=0;paint();}
+ function show(i){if(!photos.length)return;index=(i+photos.length)%photos.length;image.src=photos[index].src;image.alt=photos[index].alt||'Фото отзыва';resetZoom();count.textContent=(index+1)+' / '+photos.length;prevBtn.style.display=photos.length>1?'flex':'none';nextBtn.style.display=photos.length>1?'flex':'none';}
+ function open(img){photos=Array.from(document.querySelectorAll('#reviews .reviewphotos img'));index=Math.max(0,photos.indexOf(img));viewer.classList.add('open');viewer.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';show(index);}
+ function close(){viewer.classList.remove('open');viewer.setAttribute('aria-hidden','true');document.body.style.overflow='';image.removeAttribute('src');}
+ function zoom(delta){scale=clamp(scale+delta,1,4);if(scale===1){tx=0;ty=0;}paint();}
+ document.getElementById('reviews').addEventListener('click',e=>{const img=e.target.closest('.reviewphotos img');if(img)open(img);});
+ closeBtn.addEventListener('click',close);prevBtn.addEventListener('click',()=>show(index-1));nextBtn.addEventListener('click',()=>show(index+1));
+ viewer.addEventListener('click',e=>{if(e.target===viewer)close();});
+ viewer.querySelector('.pv-zoomin').addEventListener('click',()=>zoom(.5));viewer.querySelector('.pv-zoomout').addEventListener('click',()=>zoom(-.5));
+ document.addEventListener('keydown',e=>{if(!viewer.classList.contains('open'))return;if(e.key==='Escape')close();if(e.key==='ArrowLeft')show(index-1);if(e.key==='ArrowRight')show(index+1);if(e.key==='+')zoom(.5);if(e.key==='-')zoom(-.5);});
+ function distance(a,b){return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);}
+ wrap.addEventListener('touchstart',e=>{touches=Array.from(e.touches);if(touches.length===2){startDist=distance(touches[0],touches[1]);startScale=scale;}else if(touches.length===1){startX=touches[0].clientX;startY=touches[0].clientY;startTx=tx;startTy=ty;}},{passive:true});
+ wrap.addEventListener('touchmove',e=>{if(!viewer.classList.contains('open'))return;if(e.touches.length===2){e.preventDefault();const d=distance(e.touches[0],e.touches[1]);scale=clamp(startScale*(d/(startDist||d)),1,4);if(scale===1){tx=0;ty=0;}paint();}else if(e.touches.length===1&&scale>1){e.preventDefault();tx=startTx+(e.touches[0].clientX-startX);ty=startTy+(e.touches[0].clientY-startY);paint();}},{passive:false});
+ let swipeX=0,swipeY=0;
+ wrap.addEventListener('touchend',e=>{if(scale===1&&e.changedTouches.length===1){const dx=e.changedTouches[0].clientX-startX,dy=e.changedTouches[0].clientY-startY;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy))show(index+(dx<0?1:-1));}touches=Array.from(e.touches);},{passive:true});
+ wrap.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?.25:-.25);},{passive:false});
 })();
 </script>
 <script id="first-site-menu-script">
