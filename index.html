@@ -59,6 +59,18 @@ body.menu-open{overflow:hidden}
  .rating-divider{height:56px}.store-rating{height:78px;gap:0;overflow:hidden}.store-rating-art{width:86%;height:56px;max-width:160px;flex:0 0 56px;object-fit:contain;transform:none}.store-rating-label{position:absolute;left:50%;top:66%;transform:translate(-50%,-50%);width:100%;font-size:8px;line-height:1.05;margin:0;white-space:normal}
  .card:not(.ratingTop){padding:16px;margin:16px 0}.formtitle{font-size:22px}
 }
+
+/* Review photo zoom viewer */
+#photoLightbox{position:fixed;inset:0;z-index:10000;background:rgba(18,15,12,.94);display:none;align-items:center;justify-content:center;padding:68px 16px 88px;touch-action:pan-y}
+#photoLightbox.open{display:flex}
+#photoLightbox .photo-view{max-width:100%;max-height:100%;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#photoLightbox img{display:block;max-width:100%;max-height:calc(100dvh - 170px);object-fit:contain;transform:scale(1);transform-origin:center;transition:transform .18s ease;user-select:none;-webkit-user-drag:none}
+#photoLightbox .photo-tools{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:9px 13px;border:1px solid #ffffff35;border-radius:30px;background:#28231edb;backdrop-filter:blur(8px)}
+#photoLightbox button{width:42px;height:42px;border:1px solid #ffffff45;border-radius:50%;background:#fffaf5;color:#2b241c;font:26px Arial,sans-serif;display:grid;place-items:center;cursor:pointer}
+#photoLightbox .zoom-level{min-width:48px;text-align:center;color:#fff;font:13px Arial,sans-serif}
+#photoLightbox .photo-close{position:absolute;top:18px;right:18px;width:44px;height:44px;font-size:28px}
+.reviewphotos img{cursor:zoom-in}
+body.photo-open{overflow:hidden}
 </style>
 </head><body><div class="wrap">
 <header class="site-header" id="pageTop">
@@ -88,7 +100,8 @@ body.menu-open{overflow:hidden}
 <section class="card"><h2 class="formtitle" id="formTitle">Пикир калтыруу</h2><form id="reviewForm"><span class="label" id="ratingLabel">Сиздин бааңыз</span><div class="stars-input" aria-label="1ден 5ке чейин баалоо"><input type="radio" id="s5" name="rating" value="5" required><label for="s5" title="5">★</label><input type="radio" id="s4" name="rating" value="4"><label for="s4" title="4">★</label><input type="radio" id="s3" name="rating" value="3"><label for="s3" title="3">★</label><input type="radio" id="s2" name="rating" value="2"><label for="s2" title="2">★</label><input type="radio" id="s1" name="rating" value="1"><label for="s1" title="1">★</label></div>
 <label class="label" id="nameLabel" for="name">Атыңыз</label><input id="name" type="text" maxlength="40" placeholder="Мисалы, Айжан" required>
 <label class="label" id="messageLabel" for="message">Сиздин пикириңиз</label><textarea id="message" maxlength="600" placeholder="Сапаты, таңгактоо, жеткирүү жөнүндө айтып бериңиз…" required></textarea><label class="label" id="photoLabel" for="photos">Сүрөттөр (3кө чейин)</label><input class="photo-input" id="photos" type="file" accept="image/*" multiple><div class="photo-help" id="photoHelp">Сүрөт кошсоңуз болот · максимум 3 сүрөт</div><div class="photo-preview" id="photoPreview"></div><button class="btn" id="submitBtn" type="submit">Пикир жөнөтүү</button></form></section>
-<section class="card"><h2 class="formtitle" id="reviewsTitle">Кардарлардын пикирлери</h2><div id="reviews"><div class="empty" id="emptyText">Пикир калтырган биринчи адам болуңуз ✨</div></div></section><footer class="foot" id="pageFooter" data-ky="KARAKYZ Wear · Көркөмдүк жөнөкөйлүктө" data-ru="KARAKYZ Wear · Красота в простоте">KARAKYZ Wear · Көркөмдүк жөнөкөйлүктө</footer></div>
+<section class="card"><h2 class="formtitle" id="reviewsTitle">Кардарлардын пикирлери</h2><div id="reviews"><div class="empty" id="emptyText">Пикир калтырган биринчи адам болуңуз ✨</div></div></section><div id="photoLightbox" aria-hidden="true"><button class="photo-close" type="button" aria-label="Close photo">×</button><div class="photo-view"><img id="photoLightboxImage" alt="Enlarged review photo"></div><div class="photo-tools"><button id="photoZoomOut" type="button" aria-label="Zoom out">−</button><span class="zoom-level" id="photoZoomLevel">100%</span><button id="photoZoomIn" type="button" aria-label="Zoom in">+</button><button id="photoZoomReset" type="button" aria-label="Reset zoom" style="font-size:17px">↺</button></div></div>
+<footer class="foot" id="pageFooter" data-ky="KARAKYZ Wear · Көркөмдүк жөнөкөйлүктө" data-ru="KARAKYZ Wear · Красота в простоте">KARAKYZ Wear · Көркөмдүк жөнөкөйлүктө</footer></div>
 <script>
 const KEY='karakyz_customer_reviews_v1';
 // Вставьте URL проекта и Publishable key Supabase ниже.
@@ -114,6 +127,27 @@ photoInput.addEventListener('change',async()=>{const files=Array.from(photoInput
 document.getElementById('kyBtn').addEventListener('click',()=>{lang='ky';applyLang();});document.getElementById('ruBtn').addEventListener('click',()=>{lang='ru';applyLang();});
 form.addEventListener('submit',async e=>{e.preventDefault();const rating=Number(new FormData(form).get('rating'));const name=document.getElementById('name').value.trim();const text=document.getElementById('message').value.trim();if(!rating||!name||!text)return;const button=document.getElementById('submitBtn');button.disabled=true;button.textContent=lang==='ky'?'Жөнөтүлүүдө…':'Отправка…';try{let photoUrls=[];if(configured()&&selectedPhotos.length){for(let i=0;i<selectedPhotos.length;i++)photoUrls.push(await uploadPhoto(selectedPhotos[i],i));}const payload={rating:String(rating),name,review:text,photos:photoUrls};if(configured()){const res=await fetch(SUPABASE_URL+'/rest/v1/reviews',{method:'POST',headers:headers({'Content-Type':'application/json','Prefer':'return=minimal'}),body:JSON.stringify(payload)});if(!res.ok)throw new Error('Insert error '+res.status+' '+await res.text());}else{payload.text=text;payload.date=new Date().toLocaleDateString(T[lang].dateLocale);payload.photos=selectedPhotos.map(blob=>URL.createObjectURL(blob));}const backup=localReviews();backup.push({rating,name,text,photos:photoUrls,date:new Date().toLocaleDateString(T[lang].dateLocale)});localStorage.setItem(KEY,JSON.stringify(backup));form.reset();selectedPhotos=[];photoPreview.innerHTML='';await loadReviews();alert(T[lang].sent);}catch(err){console.error(err);alert(lang==='ky'?'Пикир жөнөтүлгөн жок. Supabase орнотууларын текшериңиз.':'Отзыв не отправлен. Проверьте настройки Supabase.');}finally{button.disabled=false;button.textContent=T[lang].submit;}});
 applyLang();loadReviews();
+</script>
+<script id="review-photo-zoom-script">
+(()=>{
+ const box=document.getElementById('photoLightbox'),img=document.getElementById('photoLightboxImage'),level=document.getElementById('photoZoomLevel');
+ if(!box||!img||!level)return;
+ let zoom=1;
+ function update(){img.style.transform='scale('+zoom+')';level.textContent=Math.round(zoom*100)+'%';}
+ function setZoom(value){zoom=Math.max(1,Math.min(3,value));update();}
+ function close(){box.classList.remove('open');box.setAttribute('aria-hidden','true');document.body.classList.remove('photo-open');setZoom(1);img.removeAttribute('src');}
+ document.getElementById('reviews').addEventListener('click',e=>{const target=e.target.closest('.reviewphotos img');if(!target)return;img.src=target.src;img.alt=target.alt||'Review photo';box.classList.add('open');box.setAttribute('aria-hidden','false');document.body.classList.add('photo-open');setZoom(1);});
+ box.querySelector('.photo-close').addEventListener('click',close);
+ box.addEventListener('click',e=>{if(e.target===box)close();});
+ document.getElementById('photoZoomIn').addEventListener('click',()=>setZoom(zoom+.25));
+ document.getElementById('photoZoomOut').addEventListener('click',()=>setZoom(zoom-.25));
+ document.getElementById('photoZoomReset').addEventListener('click',()=>setZoom(1));
+ document.addEventListener('keydown',e=>{if(!box.classList.contains('open'))return;if(e.key==='Escape')close();if(e.key==='+'||e.key==='=')setZoom(zoom+.25);if(e.key==='-')setZoom(zoom-.25);});
+ let pinchStart=0,pinchZoom=1;
+ box.addEventListener('touchstart',e=>{if(e.touches.length===2){pinchStart=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);pinchZoom=zoom;}},{passive:true});
+ box.addEventListener('touchmove',e=>{if(e.touches.length===2&&pinchStart){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);setZoom(pinchZoom*d/pinchStart);}},{passive:true});
+ box.addEventListener('touchend',e=>{if(e.touches.length<2)pinchStart=0;},{passive:true});
+})();
 </script>
 <script id="first-site-menu-script">
 (()=>{
