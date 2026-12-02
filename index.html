@@ -31,9 +31,9 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);background-image:ra
 .rating-details .stars{font-size:26px;letter-spacing:2px;line-height:1;color:var(--gold);white-space:nowrap}
 .rating-details .small{font:12px Arial,sans-serif;white-space:nowrap}
 .rating-divider{width:1.5px;height:72px;background:#b18a4d}
-.store-rating{position:relative;flex:1;min-width:0;height:92px;display:flex;align-items:center;justify-content:center}
-.store-rating-art{width:100%;height:100%;max-width:180px;display:block}
-.store-rating-label{position:absolute;left:50%;top:70%;transform:translate(-50%,-50%);width:70%;text-align:center;color:#32251a;font:14px Georgia,serif;line-height:1.15}
+.store-rating{position:relative;flex:1;min-width:0;height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
+.store-rating-art{width:100%;height:62px;max-width:180px;display:block;flex:0 0 62px}
+.store-rating-label{position:static;transform:none;width:100%;text-align:center;color:#32251a;font:12px Georgia,serif;line-height:1.1;margin-top:-2px;white-space:nowrap}
 .card:not(.ratingTop){padding:22px;margin:18px 0}
 .formtitle{font-family:Georgia,serif;font-size:24px}
 .foot{color:var(--muted);font:10px Arial,sans-serif;letter-spacing:1px;padding:22px 10px 8px}
@@ -55,7 +55,7 @@ body.menu-open{overflow:hidden}
  .intro{margin-top:0}.intro h1{font-size:26px}.intro p{font-size:12.5px}
  .rating-summary{width:100%;padding:10px 8px;gap:8px;min-height:94px;border-radius:20px}
  .rating-left{gap:6px}.rating-left .big{font-size:33px}.rating-details .stars{font-size:17px;letter-spacing:.8px}.rating-details .small{font-size:9px}
- .rating-divider{height:56px}.store-rating{height:72px}.store-rating-label{font-size:10px;top:69%;width:70%}
+ .rating-divider{height:56px}.store-rating{height:72px;gap:0}.store-rating-art{height:48px;flex-basis:48px;width:100%;max-width:145px}.store-rating-label{font-size:9px;line-height:1.1;margin-top:-1px;width:100%}
  .card:not(.ratingTop){padding:16px;margin:16px 0}.formtitle{font-size:22px}
 }
 </style>
