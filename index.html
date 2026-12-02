@@ -31,9 +31,9 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);background-image:ra
 .rating-details .stars{font-size:26px;letter-spacing:2px;line-height:1;color:var(--gold);white-space:nowrap}
 .rating-details .small{font:12px Arial,sans-serif;white-space:nowrap}
 .rating-divider{width:1.5px;height:72px;background:#b18a4d}
-.store-rating{position:relative;flex:1;min-width:0;height:108px;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.store-rating-art{width:100%;height:100%;max-width:220px;object-fit:contain;display:block}
-.store-rating-label{position:absolute;left:50%;top:68%;transform:translate(-50%,-50%);width:68%;text-align:center;color:#32251a;font:17px Georgia,serif;line-height:1.15;margin:0;white-space:nowrap}
+.store-rating{position:relative;flex:1;min-width:0;height:108px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;overflow:hidden}
+.store-rating-art{width:100%;height:76px;max-width:220px;object-fit:contain;display:block;flex:0 0 76px}
+.store-rating-label{position:static;transform:none;width:100%;text-align:center;color:#32251a;font:13px Georgia,serif;line-height:1.1;margin:-1px 0 0;white-space:nowrap}
 .card:not(.ratingTop){padding:22px;margin:18px 0}
 .formtitle{font-family:Georgia,serif;font-size:24px}
 .foot{color:var(--muted);font:10px Arial,sans-serif;letter-spacing:1px;padding:22px 10px 8px}
@@ -55,7 +55,7 @@ body.menu-open{overflow:hidden}
  .intro{margin-top:0}.intro h1{font-size:26px}.intro p{font-size:12.5px}
  .rating-summary{width:100%;padding:10px 8px;gap:8px;min-height:94px;border-radius:20px}
  .rating-left{gap:6px}.rating-left .big{font-size:33px}.rating-details .stars{font-size:17px;letter-spacing:.8px}.rating-details .small{font-size:9px}
- .rating-divider{height:56px}.store-rating{height:78px;overflow:hidden}.store-rating-art{width:86%;height:66px;max-width:160px;object-fit:contain;transform:translateY(-1px)}.store-rating-label{top:45%;width:64%;font-size:9px;line-height:1.15;white-space:normal}
+ .rating-divider{height:56px}.store-rating{height:78px;gap:0;overflow:hidden}.store-rating-art{width:86%;height:56px;max-width:160px;flex:0 0 56px;object-fit:contain;transform:none}.store-rating-label{position:static;transform:none;width:100%;font-size:9px;line-height:1.1;margin:0;white-space:nowrap}
  .card:not(.ratingTop){padding:16px;margin:16px 0}.formtitle{font-size:22px}
 }
 </style>
